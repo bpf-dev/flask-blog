@@ -15,6 +15,13 @@ def save_posts(posts):
         json.dump(posts, f, indent=4)
 
 
+def fetch_post_by_id(post_id):
+    for post in load_posts():
+        if post["id"] == post_id:
+            return post
+    return None
+
+
 @app.route("/")
 def index():
     blog_posts = load_posts()
@@ -44,12 +51,33 @@ def add():
 
     return render_template("add.html")
 
+
 @app.route("/delete/<int:post_id>")
 def delete(post_id):
     blog_posts = load_posts()
     blog_posts = [post for post in blog_posts if post["id"] != post_id]
     save_posts(blog_posts)
     return redirect(url_for("index"))
+
+
+@app.route("/update/<int:post_id>", methods=["GET", "POST"])
+def update(post_id):
+    post = fetch_post_by_id(post_id)
+    if post is None:
+        return "Post not found", 404
+
+    if request.method == "POST":
+        blog_posts = load_posts()
+        for p in blog_posts:
+            if p["id"] == post_id:
+                p["author"] = request.form.get("author")
+                p["title"] = request.form.get("title")
+                p["content"] = request.form.get("content")
+        save_posts(blog_posts)
+        return redirect(url_for("index"))
+
+    return render_template("update.html", post=post)
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
