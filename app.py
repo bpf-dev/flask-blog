@@ -43,7 +43,13 @@ def add():
             new_id = 1
 
         blog_posts.append(
-            {"id": new_id, "author": author, "title": title, "content": content}
+            {
+                "id": new_id,
+                "author": author,
+                "title": title,
+                "content": content,
+                "likes": 0,
+            }
         )
         save_posts(blog_posts)
 
@@ -77,6 +83,16 @@ def update(post_id):
         return redirect(url_for("index"))
 
     return render_template("update.html", post=post)
+
+
+@app.route("/like/<int:post_id>")
+def like(post_id):
+    blog_posts = load_posts()
+    for p in blog_posts:
+        if p["id"] == post_id:
+            p["likes"] = p.get("likes", 0) + 1
+    save_posts(blog_posts)
+    return redirect(url_for("index"))
 
 
 if __name__ == "__main__":
